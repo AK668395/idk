@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ AK Games station ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            animation: slideDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: #507bef;
+            text-shadow: 0 0 20px rgba(210, 201, 62, 0.832),
+                         0 0 40px rgba(255,105,180,0.6);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            color: #ffd700;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5), 0 0 40px rgba(255,105,180,0.6); }
+            to { text-shadow: 0 0 30px rgba(255,255,255,0.8), 0 0 60px rgba(255,105,180,0.9); }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .game-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.4);
+        }
+
+        .game-btn.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b9d 100%);
+            transform: scale(1.1);
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        canvas {
+            display: block;
+            margin: 20px auto;
+            background: #000;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .score {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .calculator {
+            max-width: 400px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .calc-display {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: right;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            min-height: 80px;
+            word-wrap: break-word;
+            color: #333;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .calc-btn {
+            padding: 25px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .calc-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+            color: white;
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b9d 100%);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b9d 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ More GAMES ✨</h1>
+            <p class="subtitle">no cap, straight fire 🔥</p>
+        </header>
+
+        <div class="game-selector">
+            <button class="game-btn active" onclick="switchGame('snake')">🐍 Snake</button>
+            <button class="game-btn" onclick="switchGame('flappy')">🐦 Flappy Bird</button>
+            <button class="game-btn" onclick="switchGame('calc')">🧮 Calculator</button>
+        </div>
+
+        <!-- Snake Game -->
+        <div id="snake-game" class="game-container active">
+            <div class="instructions">Use Arrow Keys to Move 🎮</div>
+            <div class="score">Score: <span id="snake-score">0</span></div>
+            <canvas id="snakeCanvas" width="400" height="400"></canvas>
+            <div class="controls">
+                <button class="control-btn" onclick="startSnake()">Start</button>
+                <button class="control-btn" onclick="resetSnake()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Flappy Bird Game -->
+        <div id="flappy-game" class="game-container">
+            <div class="instructions">Press Space or Click to Flap 🚀</div>
+            <div class="score">Score: <span id="flappy-score">0</span></div>
+            <canvas id="flappyCanvas" width="400" height="600"></canvas>
+            <div class="controls">
+                <button class="control-btn" onclick="startFlappy()">Start</button>
+                <button class="control-btn" onclick="resetFlappy()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Calculator -->
+        <div id="calculator" class="game-container">
+            <div class="calculator">
+                <div class="calc-display" id="calc-display">0</div>
+                <div class="calc-buttons">
+                    <button class="calc-btn clear" onclick="clearCalc()">AC</button>
+                    <button class="calc-btn operator" onclick="appendCalc('/')">/</button>
+                    <button class="calc-btn operator" onclick="appendCalc('*')">×</button>
+                    <button class="calc-btn" onclick="appendCalc('7')">7</button>
+                    <button class="calc-btn" onclick="appendCalc('8')">8</button>
+                    <button class="calc-btn" onclick="appendCalc('9')">9</button>
+                    <button class="calc-btn operator" onclick="appendCalc('-')">-</button>
+                    <button class="calc-btn" onclick="appendCalc('4')">4</button>
+                    <button class="calc-btn" onclick="appendCalc('5')">5</button>
+                    <button class="calc-btn" onclick="appendCalc('6')">6</button>
+                    <button class="calc-btn operator" onclick="appendCalc('+')">+</button>
+                    <button class="calc-btn" onclick="appendCalc('1')">1</button>
+                    <button class="calc-btn" onclick="appendCalc('2')">2</button>
+                    <button class="calc-btn" onclick="appendCalc('3')">3</button>
+                    <button class="calc-btn" onclick="appendCalc('0')">0</button>
+                    <button class="calc-btn" onclick="appendCalc('.')">.</button>
+                    <button class="calc-btn equals" onclick="calculateResult()">=</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Switcher
+        function switchGame(game) {
+            document.querySelectorAll('.game-container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+            
+            if(game === 'snake') {
+                document.getElementById('snake-game').classList.add('active');
+                event.target.classList.add('active');
+            } else if(game === 'flappy') {
+                document.getElementById('flappy-game').classList.add('active');
+                event.target.classList.add('active');
+            } else if(game === 'calc') {
+                document.getElementById('calculator').classList.add('active');
+                event.target.classList.add('active');
+            }
+        }
+
+        // SNAKE GAME
+        const snakeCanvas = document.getElementById('snakeCanvas');
+        const snakeCtx = snakeCanvas.getContext('2d');
+        const box = 20;
+        let snake = [{x: 10 * box, y: 10 * box}];
+        let food = {x: Math.floor(Math.random() * 19 + 1) * box, y: Math.floor(Math.random() * 19 + 1) * box};
+        let snakeScore = 0;
+        let direction = 'RIGHT';
+        let snakeGame;
+
+        document.addEventListener('keydown', directionControl);
+
+        function directionControl(e) {
+            if(e.keyCode === 37 && direction !== 'RIGHT') direction = 'LEFT';
+            else if(e.keyCode === 38 && direction !== 'DOWN') direction = 'UP';
+            else if(e.keyCode === 39 && direction !== 'LEFT') direction = 'RIGHT';
+            else if(e.keyCode === 40 && direction !== 'UP') direction = 'DOWN';
+        }
+
+        function drawSnake() {
+            snakeCtx.fillStyle = '#000';
+            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+            for(let i = 0; i < snake.length; i++) {
+                snakeCtx.fillStyle = i === 0 ? '#00ff00' : '#00cc00';
+                snakeCtx.fillRect(snake[i].x, snake[i].y, box, box);
+                snakeCtx.strokeStyle = '#000';
+                snakeCtx.strokeRect(snake[i].x, snake[i].y, box, box);
+            }
+
+            snakeCtx.fillStyle = '#ff0000';
+            snakeCtx.fillRect(food.x, food.y, box, box);
+
+            let snakeX = snake[0].x;
+            let snakeY = snake[0].y;
+
+            if(direction === 'LEFT') snakeX -= box;
+            if(direction === 'UP') snakeY -= box;
+            if(direction === 'RIGHT') snakeX += box;
+            if(direction === 'DOWN') snakeY += box;
+
+            if(snakeX === food.x && snakeY === food.y) {
+                snakeScore++;
+                document.getElementById('snake-score').textContent = snakeScore;
+                food = {x: Math.floor(Math.random() * 19 + 1) * box, y: Math.floor(Math.random() * 19 + 1) * box};
+            } else {
+                snake.pop();
+            }
+
+            let newHead = {x: snakeX, y: snakeY};
+
+            if(snakeX < 0 || snakeY < 0 || snakeX >= snakeCanvas.width || snakeY >= snakeCanvas.height || collision(newHead, snake)) {
+                clearInterval(snakeGame);
+                alert('Game Over! Score: ' + snakeScore);
+                return;
+            }
+
+            snake.unshift(newHead);
+        }
+
+        function collision(head, array) {
+            for(let i = 0; i < array.length; i++) {
+                if(head.x === array[i].x && head.y === array[i].y) return true;
+            }
+            return false;
+        }
+
+        function startSnake() {
+            if(!snakeGame) snakeGame = setInterval(drawSnake, 100);
+        }
+
+        function resetSnake() {
+            clearInterval(snakeGame);
+            snakeGame = null;
+            snake = [{x: 10 * box, y: 10 * box}];
+            direction = 'RIGHT';
+            snakeScore = 0;
+            document.getElementById('snake-score').textContent = snakeScore;
+            food = {x: Math.floor(Math.random() * 19 + 1) * box, y: Math.floor(Math.random() * 19 + 1) * box};
+        }
+
+        // FLAPPY BIRD
+        const flappyCanvas = document.getElementById('flappyCanvas');
+        const flappyCtx = flappyCanvas.getContext('2d');
+        let bird = {x: 50, y: 200, radius: 15, velocity: 0, gravity: 0.5, jump: -8};
+        let pipes = [];
+        let flappyScore = 0;
+        let flappyGame;
+        let frameCount = 0;
+
+        function drawFlappy() {
+            flappyCtx.fillStyle = '#87CEEB';
+            flappyCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+
+            // Bird
+            flappyCtx.fillStyle = '#FFD700';
+            flappyCtx.beginPath();
+            flappyCtx.arc(bird.x, bird.y, bird.radius, 0, Math.PI * 2);
+            flappyCtx.fill();
+
+            bird.velocity += bird.gravity;
+            bird.y += bird.velocity;
+
+            // Pipes
+            if(frameCount % 90 === 0) {
+                let gap = 150;
+                let pipeHeight = Math.random() * (flappyCanvas.height - gap - 100) + 50;
+                pipes.push({x: flappyCanvas.width, top: pipeHeight, bottom: pipeHeight + gap});
+            }
+
+            for(let i = pipes.length - 1; i >= 0; i--) {
+                let p = pipes[i];
+                
+                flappyCtx.fillStyle = '#00CC00';
+                flappyCtx.fillRect(p.x, 0, 50, p.top);
+                flappyCtx.fillRect(p.x, p.bottom, 50, flappyCanvas.height - p.bottom);
+
+                p.x -= 2;
+
+                if(p.x + 50 < 0) {
+                    pipes.splice(i, 1);
+                    flappyScore++;
+                    document.getElementById('flappy-score').textContent = flappyScore;
+                }
+
+                if(bird.x + bird.radius > p.x && bird.x - bird.radius < p.x + 50) {
+                    if(bird.y - bird.radius < p.top || bird.y + bird.radius > p.bottom) {
+                        clearInterval(flappyGame);
+                        alert('Game Over! Score: ' + flappyScore);
+                        return;
+                    }
+                }
+            }
+
+            if(bird.y + bird.radius >= flappyCanvas.height || bird.y - bird.radius <= 0) {
+                clearInterval(flappyGame);
+                alert('Game Over! Score: ' + flappyScore);
+                return;
+            }
+
+            frameCount++;
+        }
+
+        function flap() {
+            bird.velocity = bird.jump;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.code === 'Space' && flappyGame) flap();
+        });
+
+        flappyCanvas.addEventListener('click', () => {
+            if(flappyGame) flap();
+        });
+
+        function startFlappy() {
+            if(!flappyGame) flappyGame = setInterval(drawFlappy, 20);
+        }
+
+        function resetFlappy() {
+            clearInterval(flappyGame);
+            flappyGame = null;
+            bird = {x: 50, y: 200, radius: 15, velocity: 0, gravity: 0.5, jump: -8};
+            pipes = [];
+            flappyScore = 0;
+            frameCount = 0;
+            document.getElementById('flappy-score').textContent = flappyScore;
+        }
+
+        // CALCULATOR
+        let calcDisplay = document.getElementById('calc-display');
+        let currentCalc = '0';
+        let previousCalc = null;
+        let operation = null;
+
+        function updateDisplay() {
+            calcDisplay.textContent = currentCalc;
+        }
+
+        function appendCalc(value) {
+            if(currentCalc === '0' && value !== '.') {
+                currentCalc = value;
+            } else {
+                currentCalc += value;
+            }
+            updateDisplay();
+        }
+
+        function clearCalc() {
+            currentCalc = '0';
+            previousCalc = null;
+            operation = null;
+            updateDisplay();
+        }
+
+        function calculateResult() {
+            try {
+                currentCalc = eval(currentCalc).toString();
+                updateDisplay();
+            } catch(e) {
+                currentCalc = 'Error';
+                updateDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
